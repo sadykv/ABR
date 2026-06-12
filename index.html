@@ -1,0 +1,3225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>徽脉智护 | 古建筑全域感知 + AI 智能运维领域治理系统</title>
+  <style>
+    :root {
+      --ink: #092333;
+      --deep: #071a2c;
+      --navy: #0b2840;
+      --cyan: #00d4d8;
+      --aqua: #58f1df;
+      --blue: #1d7cf2;
+      --jade: #7ed7c2;
+      --paper: #eef8fb;
+      --mist: rgba(236, 250, 252, .78);
+      --line: rgba(89, 223, 229, .26);
+      --glass: rgba(255, 255, 255, .08);
+      --white: #ffffff;
+      --muted: #6b8291;
+      --gold: #d9b76a;
+      --shadow: 0 28px 80px rgba(4, 23, 42, .18);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 1180px;
+      font-family: "Noto Serif SC", "Songti SC", "Microsoft YaHei", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 2%, rgba(0, 212, 216, .22), transparent 30%),
+        radial-gradient(circle at 92% 8%, rgba(29, 124, 242, .18), transparent 34%),
+        linear-gradient(180deg, #eef9fb 0%, #f8fcfb 48%, #eef7fb 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .28;
+      background-image:
+        linear-gradient(rgba(8, 54, 78, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(8, 54, 78, .05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(180deg, #000, transparent 72%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: .2;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(0, 212, 216, .08) 18px 19px),
+        radial-gradient(circle at 50% 120%, rgba(217, 183, 106, .18), transparent 34%);
+      mix-blend-mode: multiply;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .site {
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 78px;
+      padding: 0 54px;
+      backdrop-filter: blur(20px);
+      background: rgba(239, 250, 252, .76);
+      border-bottom: 1px solid rgba(0, 133, 153, .14);
+      box-shadow: 0 12px 40px rgba(6, 35, 55, .08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      color: var(--deep);
+    }
+
+    .seal {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--cyan);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #062237, #0e4661);
+      box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .08), 0 14px 30px rgba(0, 132, 168, .22);
+      overflow: hidden;
+    }
+
+    .seal::before {
+      content: "";
+      position: absolute;
+      inset: 9px 7px;
+      border: 2px solid rgba(126, 215, 194, .78);
+      border-bottom: 0;
+      clip-path: polygon(50% 0, 100% 28%, 100% 100%, 0 100%, 0 28%);
+    }
+
+    .seal::after {
+      content: "";
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      bottom: 11px;
+      height: 10px;
+      background:
+        linear-gradient(90deg, transparent 0 18%, var(--gold) 18% 24%, transparent 24% 38%, var(--gold) 38% 44%, transparent 44% 56%, var(--gold) 56% 62%, transparent 62% 76%, var(--gold) 76% 82%, transparent 82%);
+      opacity: .85;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .22em;
+      color: #5f7b89;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px;
+      border: 1px solid rgba(0, 158, 181, .16);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .54);
+    }
+
+    .nav a {
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #315466;
+      transition: .28s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: #042233;
+      background: linear-gradient(135deg, rgba(88, 241, 223, .32), rgba(29, 124, 242, .18));
+      box-shadow: inset 0 0 0 1px rgba(0, 212, 216, .28);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      background: linear-gradient(135deg, #073a56, #08bbc4);
+      box-shadow: 0 18px 34px rgba(0, 141, 171, .26);
+    }
+
+    .section {
+      width: 1120px;
+      margin: 0 auto;
+      padding: 92px 0;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 820px;
+      padding: 88px 54px 70px;
+      overflow: hidden;
+      background:
+        linear-gradient(110deg, rgba(5, 25, 43, .98) 0%, rgba(8, 46, 70, .94) 47%, rgba(6, 83, 95, .84) 100%);
+      color: var(--white);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 43%, rgba(0, 212, 216, .16) 43.2% 43.6%, transparent 43.8%),
+        linear-gradient(155deg, transparent 0 58%, rgba(217, 183, 106, .16) 58.2% 58.6%, transparent 58.8%),
+        radial-gradient(circle at 78% 27%, rgba(88, 241, 223, .22), transparent 22%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .18;
+      background-image:
+        linear-gradient(rgba(108, 238, 239, .22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108, 238, 239, .22) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: radial-gradient(circle at 65% 38%, #000 0 36%, transparent 72%);
+    }
+
+    .hero-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.03fr .97fr;
+      align-items: center;
+      gap: 44px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 15px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(88, 241, 223, .34);
+      border-radius: 999px;
+      color: var(--aqua);
+      background: rgba(255, 255, 255, .06);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 0 0 rgba(88, 241, 223, .74);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 12px rgba(88, 241, 223, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(88, 241, 223, 0); }
+    }
+
+    .hero h1 {
+      font-size: 68px;
+      line-height: 1.08;
+      letter-spacing: -.04em;
+      font-weight: 900;
+      max-width: 650px;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: transparent;
+      background: linear-gradient(90deg, #ffffff, #74fff1 58%, #d9b76a);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero p {
+      margin-top: 26px;
+      max-width: 610px;
+      color: rgba(235, 253, 255, .78);
+      font-size: 18px;
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 17px;
+      cursor: pointer;
+      font-weight: 900;
+      letter-spacing: .04em;
+      transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-primary {
+      color: #062437;
+      background: linear-gradient(135deg, #8afff2, #25d8de 58%, #d9b76a);
+      box-shadow: 0 20px 44px rgba(0, 212, 216, .25);
+    }
+
+    .btn-ghost {
+      color: #efffff;
+      border: 1px solid rgba(126, 215, 194, .38);
+      background: rgba(255, 255, 255, .07);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 44px;
+      max-width: 650px;
+    }
+
+    .metric {
+      padding: 18px 18px 17px;
+      border: 1px solid rgba(88, 241, 223, .22);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .07);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric strong {
+      display: block;
+      color: #8afff2;
+      font-size: 28px;
+      letter-spacing: -.03em;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 6px;
+      color: rgba(255, 255, 255, .68);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .heritage-orbit {
+      position: relative;
+      height: 620px;
+      border-radius: 44px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(88, 241, 223, .26), transparent 24%),
+        linear-gradient(145deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03));
+      border: 1px solid rgba(88, 241, 223, .24);
+      box-shadow: inset 0 0 70px rgba(88, 241, 223, .08), 0 40px 100px rgba(0, 0, 0, .22);
+      overflow: hidden;
+      transform: perspective(1100px) rotateY(-7deg) rotateX(2deg);
+    }
+
+    .heritage-orbit::before,
+    .heritage-orbit::after {
+      content: "";
+      position: absolute;
+      inset: 66px;
+      border: 1px solid rgba(88, 241, 223, .28);
+      border-radius: 50%;
+      transform: rotate(-16deg) scaleX(1.25);
+    }
+
+    .heritage-orbit::after {
+      inset: 120px;
+      border-color: rgba(217, 183, 106, .38);
+      transform: rotate(28deg) scaleX(1.38);
+    }
+
+    .pagoda {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: 270px;
+      height: 330px;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 24px 35px rgba(0, 0, 0, .24));
+    }
+
+    .roof,
+    .body-block {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(126, 215, 194, .94), rgba(255, 255, 255, .92));
+      border: 1px solid rgba(88, 241, 223, .45);
+      box-shadow: inset 0 -18px 34px rgba(5, 54, 74, .1);
+    }
+
+    .roof {
+      height: 30px;
+      clip-path: polygon(50% 0, 100% 72%, 86% 100%, 14% 100%, 0 72%);
+      background: linear-gradient(90deg, #d9b76a, #8afff2 48%, #d9b76a);
+    }
+
+    .r1 { top: 16px; width: 126px; }
+    .r2 { top: 78px; width: 188px; height: 34px; }
+    .r3 { top: 148px; width: 236px; height: 38px; }
+    .r4 { top: 226px; width: 270px; height: 40px; }
+
+    .body-block {
+      width: 116px;
+      height: 54px;
+      border-radius: 8px;
+    }
+
+    .b1 { top: 43px; }
+    .b2 { top: 112px; width: 150px; height: 60px; }
+    .b3 { top: 186px; width: 184px; height: 66px; }
+    .b4 { top: 266px; width: 212px; height: 58px; }
+
+    .body-block::before {
+      content: "";
+      position: absolute;
+      inset: 12px 20px 0;
+      background: repeating-linear-gradient(90deg, rgba(7, 42, 60, .22) 0 3px, transparent 3px 19px);
+      border-top: 1px solid rgba(7, 42, 60, .14);
+    }
+
+    .sensor {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      color: #dffffb;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+      background: radial-gradient(circle, rgba(88, 241, 223, .46), rgba(12, 67, 91, .82) 58%, rgba(255, 255, 255, .08));
+      border: 1px solid rgba(136, 255, 244, .52);
+      box-shadow: 0 0 32px rgba(88, 241, 223, .24);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .s1 { left: 58px; top: 95px; }
+    .s2 { right: 64px; top: 134px; animation-delay: -.8s; }
+    .s3 { left: 88px; bottom: 92px; animation-delay: -1.5s; }
+    .s4 { right: 82px; bottom: 86px; animation-delay: -2.2s; }
+
+    @keyframes float {
+      50% { transform: translateY(-13px); }
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #8afff2, transparent);
+      box-shadow: 0 0 24px #58f1df;
+      animation: scan 4s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(0); opacity: 0; }
+      12%, 80% { opacity: 1; }
+      100% { transform: translateY(620px); opacity: 0; }
+    }
+
+    .hero-ribbon {
+      position: absolute;
+      left: 54px;
+      right: 54px;
+      bottom: 42px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1px;
+      padding: 1px;
+      border-radius: 24px;
+      background: linear-gradient(90deg, rgba(88, 241, 223, .3), rgba(217, 183, 106, .26), rgba(88, 241, 223, .3));
+      overflow: hidden;
+    }
+
+    .ribbon-item {
+      min-height: 94px;
+      padding: 22px 18px;
+      background: rgba(7, 26, 44, .76);
+      backdrop-filter: blur(16px);
+      color: rgba(255, 255, 255, .84);
+    }
+
+    .ribbon-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #8afff2;
+      font-size: 15px;
+    }
+
+    .ribbon-item span {
+      font-size: 12px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, .62);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 38px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      color: #008a98;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .18em;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 32px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+    }
+
+    h2 {
+      font-size: 42px;
+      line-height: 1.2;
+      letter-spacing: -.04em;
+      color: var(--deep);
+    }
+
+    .lead {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .tech-overview {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 26px;
+    }
+
+    .dark-panel {
+      position: relative;
+      min-height: 420px;
+      padding: 34px;
+      color: #eafdff;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(5, 28, 45, .96), rgba(6, 70, 87, .92)),
+        radial-gradient(circle at 100% 0, rgba(88, 241, 223, .2), transparent 40%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .dark-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 0 44%, rgba(88, 241, 223, .18) 44.2% 44.7%, transparent 45%),
+        repeating-linear-gradient(90deg, transparent 0 44px, rgba(88, 241, 223, .07) 44px 45px);
+      pointer-events: none;
+    }
+
+    .dark-panel > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dark-panel h3,
+    .white-card h3,
+    .patent-card h3,
+    .support-card h3 {
+      font-size: 22px;
+      line-height: 1.35;
+    }
+
+    .dark-panel p {
+      margin-top: 16px;
+      color: rgba(235, 253, 255, .73);
+      line-height: 1.85;
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 18px;
+      border: 1px solid rgba(88, 241, 223, .2);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .07);
+    }
+
+    .pipe-step b {
+      color: #8afff2;
+    }
+
+    .pipe-step span {
+      color: rgba(255, 255, 255, .62);
+      font-size: 13px;
+    }
+
+    .white-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .white-card {
+      position: relative;
+      min-height: 201px;
+      padding: 26px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .76);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .white-card:hover,
+    .patent-card:hover,
+    .support-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 70px rgba(7, 47, 68, .16);
+    }
+
+    .white-card::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      top: -24px;
+      width: 102px;
+      height: 102px;
+      border-radius: 34px;
+      border: 1px solid rgba(0, 212, 216, .22);
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, rgba(88, 241, 223, .18), transparent);
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      border-radius: 16px;
+      color: #06344c;
+      font-weight: 900;
+      background: linear-gradient(135deg, rgba(88, 241, 223, .9), rgba(255, 255, 255, .65));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .68), 0 12px 24px rgba(0, 180, 196, .18);
+    }
+
+    .white-card p,
+    .patent-card p,
+    .support-card p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .advantages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    /* 方案展示概览版 */
+    .solution-overview .solution-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .solution-card {
+      position: relative;
+      padding: 28px 28px 24px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(8, 28, 56, 0.92), rgba(10, 50, 78, 0.85));
+      border: 1px solid rgba(86, 196, 224, 0.32);
+      color: #e9f6fb;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(4, 22, 48, 0.32);
+    }
+    .solution-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(45deg, rgba(86, 196, 224, 0.06) 0 1px, transparent 1px 14px),
+        radial-gradient(circle at top right, rgba(86, 196, 224, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+    .solution-card > * { position: relative; z-index: 1; }
+    .solution-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #7fdcec;
+      border: 1px solid rgba(127, 220, 236, 0.55);
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .solution-card h3 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+    .solution-card p {
+      color: rgba(220, 238, 245, 0.85);
+      font-size: 14px;
+      line-height: 1.75;
+      min-height: 78px;
+    }
+    .solution-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .solution-chips span {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #b8eaf5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(86, 196, 224, 0.12);
+      border: 1px solid rgba(86, 196, 224, 0.4);
+    }
+    .solution-cta {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 24px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(86, 196, 224, 0.12), rgba(86, 196, 224, 0.02));
+      border: 1px dashed rgba(86, 196, 224, 0.4);
+    }
+    .solution-meta {
+      color: rgba(8, 28, 56, 0.72);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    /* 完整方案板块 */
+    .solution-detail .sol-block {
+      position: relative;
+      margin-top: 26px;
+      padding: 28px 30px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 80, 116, 0.12);
+      box-shadow: 0 22px 50px rgba(15, 80, 116, 0.08);
+      overflow: hidden;
+    }
+    .solution-detail .sol-block::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(86, 196, 224, 0.08), transparent 35%),
+        repeating-linear-gradient(0deg, rgba(15, 80, 116, 0.04) 0 1px, transparent 1px 36px);
+      pointer-events: none;
+    }
+    .solution-detail .sol-block > * { position: relative; z-index: 1; }
+    .sol-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed rgba(15, 80, 116, 0.18);
+      margin-bottom: 22px;
+    }
+    .sol-index {
+      flex-shrink: 0;
+      font-family: "Cormorant Garamond", "Songti SC", serif;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: transparent;
+      -webkit-text-stroke: 1.4px #1f6f8b;
+      line-height: 1;
+      padding: 4px 14px 0 0;
+      border-right: 2px solid rgba(31, 111, 139, 0.4);
+    }
+    .sol-head h3 {
+      font-size: 22px;
+      color: #0f3a5a;
+      margin-bottom: 6px;
+    }
+    .sol-head p {
+      font-size: 14px;
+      color: rgba(15, 58, 90, 0.78);
+      line-height: 1.75;
+    }
+    .sol-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 420px);
+      gap: 26px;
+      align-items: start;
+    }
+    .sol-text-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .sol-text-grid .sol-metrics {
+      grid-column: 1 / -1;
+    }
+    .sol-visuals {
+      display: grid;
+      gap: 14px;
+    }
+    .sol-figure {
+      position: relative;
+      margin: 0;
+      padding: 10px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(232, 248, 252, 0.78)),
+        repeating-linear-gradient(135deg, rgba(31, 154, 184, 0.08) 0 1px, transparent 1px 10px);
+      border: 1px solid rgba(31, 154, 184, 0.2);
+      box-shadow: 0 18px 36px rgba(15, 80, 116, 0.12);
+      overflow: hidden;
+    }
+    .sol-figure::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 13px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+      pointer-events: none;
+    }
+    .sol-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 13px;
+    }
+    .sol-figure figcaption {
+      margin-top: 8px;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+      color: rgba(15, 58, 90, 0.68);
+    }
+    .sol-col h4 {
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: #1f6f8b;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(31, 111, 139, 0.18);
+    }
+    .sol-col ul,
+    .sol-col ol {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sol-col ul li,
+    .sol-col ol li {
+      position: relative;
+      padding: 6px 0 6px 22px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: rgba(15, 58, 90, 0.88);
+    }
+    .sol-col ul li::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 14px;
+      width: 8px;
+      height: 8px;
+      border: 1px solid #1f9ab8;
+      transform: rotate(45deg);
+    }
+    .sol-col ol.sol-steps {
+      counter-reset: solstep;
+    }
+    .sol-col ol.sol-steps li {
+      counter-increment: solstep;
+    }
+    .sol-col ol.sol-steps li::before {
+      content: counter(solstep, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #1f9ab8;
+      font-weight: 600;
+    }
+    .sol-metrics {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: linear-gradient(165deg, rgba(31, 154, 184, 0.08), rgba(31, 111, 139, 0.04));
+      border: 1px solid rgba(31, 154, 184, 0.22);
+    }
+    .sol-metrics h4 {
+      border-color: rgba(31, 154, 184, 0.35);
+    }
+    .metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13.5px;
+      color: rgba(15, 58, 90, 0.85);
+      border-bottom: 1px dashed rgba(15, 80, 116, 0.14);
+    }
+    .metric-row:last-of-type { border-bottom: none; }
+    .metric-row b {
+      font-family: "Cormorant Garamond", "Songti SC", serif;
+      font-size: 18px;
+      color: #0f6c8c;
+      letter-spacing: 0.02em;
+    }
+    .metric-foot,
+    .sol-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(15, 58, 90, 0.6);
+      line-height: 1.7;
+    }
+    .sol-summary {
+      margin-top: 28px;
+      padding: 26px 28px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #0c2a48, #103e60);
+      color: #e9f6fb;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 0 22px 50px rgba(12, 42, 72, 0.32);
+    }
+    .sol-summary h3 {
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+    .sol-summary p {
+      font-size: 14px;
+      line-height: 1.85;
+      color: rgba(220, 238, 245, 0.86);
+    }
+
+    @media (max-width: 1080px) {
+      .solution-overview .solution-grid { grid-template-columns: 1fr; }
+      .sol-body { grid-template-columns: 1fr; }
+      .sol-text-grid { grid-template-columns: 1fr; }
+      .sol-text-grid .sol-metrics { grid-column: auto; }
+      .solution-cta { flex-direction: column; align-items: flex-start; }
+    }
+
+    .adv-card {
+      position: relative;
+      padding: 32px;
+      min-height: 350px;
+      border-radius: 30px;
+      color: #ecfeff;
+      background: linear-gradient(155deg, #062133, #075268);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .adv-card:nth-child(2) {
+      background: linear-gradient(155deg, #062133, #0a6260);
+    }
+
+    .adv-card:nth-child(3) {
+      background: linear-gradient(155deg, #062133, #123d77);
+    }
+
+    .adv-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -30px -50px;
+      height: 170px;
+      background:
+        radial-gradient(circle at 20% 40%, rgba(88, 241, 223, .32), transparent 28%),
+        radial-gradient(circle at 70% 30%, rgba(217, 183, 106, .3), transparent 24%);
+      filter: blur(8px);
+    }
+
+    .adv-card .num {
+      color: rgba(138, 255, 242, .72);
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.07em;
+    }
+
+    .adv-card h3 {
+      margin-top: 26px;
+      font-size: 25px;
+      line-height: 1.35;
+    }
+
+    .adv-card p {
+      margin-top: 16px;
+      color: rgba(236, 254, 255, .72);
+      line-height: 1.82;
+    }
+
+    .case-board {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 22px;
+    }
+
+    .map-card {
+      position: relative;
+      min-height: 500px;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 44% 40%, rgba(88, 241, 223, .26), transparent 24%),
+        linear-gradient(145deg, #082235, #0d4e66);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .map-card::before {
+      content: "";
+      position: absolute;
+      inset: 42px;
+      border: 1px solid rgba(88, 241, 223, .22);
+      clip-path: polygon(16% 8%, 86% 5%, 95% 38%, 77% 82%, 34% 92%, 7% 62%);
+      background:
+        linear-gradient(90deg, transparent 0 49%, rgba(88, 241, 223, .25) 49% 50%, transparent 50%),
+        linear-gradient(0deg, transparent 0 49%, rgba(88, 241, 223, .18) 49% 50%, transparent 50%);
+    }
+
+    .map-card::after {
+      content: "空 天 地 一 体 化 监 测 网";
+      position: absolute;
+      left: 36px;
+      bottom: 34px;
+      color: rgba(255, 255, 255, .38);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .28em;
+      writing-mode: vertical-rl;
+    }
+
+    .pin {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8afff2;
+      box-shadow: 0 0 0 8px rgba(88, 241, 223, .13), 0 0 30px rgba(88, 241, 223, .8);
+    }
+
+    .pin::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 19px;
+      top: -11px;
+      white-space: nowrap;
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(88, 241, 223, .2);
+      border-radius: 999px;
+      padding: 6px 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .p1 { left: 36%; top: 23%; }
+    .p2 { left: 58%; top: 35%; }
+    .p3 { left: 43%; top: 55%; }
+    .p4 { left: 67%; top: 68%; }
+
+    .case-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .case-item {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 20px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+    }
+
+    .case-thumb {
+      height: 92px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(8, 47, 71, .26), rgba(88, 241, 223, .13)),
+        repeating-linear-gradient(90deg, transparent 0 14px, rgba(6, 55, 76, .16) 14px 16px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-thumb::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 19px;
+      height: 19px;
+      background: var(--gold);
+      clip-path: polygon(50% 0, 100% 70%, 88% 100%, 12% 100%, 0 70%);
+      opacity: .82;
+    }
+
+    .case-thumb::after {
+      content: "";
+      position: absolute;
+      left: 29px;
+      right: 29px;
+      bottom: 16px;
+      height: 40px;
+      border-radius: 8px 8px 0 0;
+      background: rgba(255, 255, 255, .62);
+    }
+
+    .case-item h3 {
+      font-size: 20px;
+      color: var(--deep);
+    }
+
+    .case-item p {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .function-nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+
+    .function-tile {
+      min-height: 230px;
+      padding: 24px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, .72);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      transition: .3s ease;
+    }
+
+    .function-tile:hover {
+      color: white;
+      background: linear-gradient(155deg, #062133, #0ba2a8);
+      transform: translateY(-8px);
+    }
+
+    .function-tile:hover p,
+    .function-tile:hover .tile-index {
+      color: rgba(255, 255, 255, .74);
+    }
+
+    .tile-index {
+      display: block;
+      color: #00a4b4;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .18em;
+    }
+
+    .function-tile h3 {
+      margin-top: 30px;
+      font-size: 21px;
+    }
+
+    .function-tile p {
+      margin-top: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .coop {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    .coop-card {
+      padding: 26px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .82), rgba(237, 251, 252, .7));
+      border: 1px solid rgba(0, 150, 170, .13);
+    }
+
+    .coop-card strong {
+      display: block;
+      color: #007f8d;
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .coop-card p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .feature-band {
+      padding: 92px 0;
+      background:
+        linear-gradient(180deg, rgba(5, 28, 45, .96), rgba(8, 52, 72, .94)),
+        radial-gradient(circle at 12% 0, rgba(88, 241, 223, .18), transparent 32%);
+      color: white;
+    }
+
+    .feature-band .section {
+      padding: 0;
+    }
+
+    .feature-band h2,
+    .feature-band .kicker {
+      color: white;
+    }
+
+    .feature-band .lead {
+      color: rgba(255, 255, 255, .65);
+    }
+
+    .expert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .expert-card {
+      position: relative;
+      min-height: 420px;
+      padding: 26px;
+      border: 1px solid rgba(88, 241, 223, .22);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 90% 0, rgba(88, 241, 223, .16), transparent 30%),
+        linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.045));
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      transition: .3s ease;
+    }
+
+    .expert-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 70px rgba(7, 47, 68, .24);
+      border-color: rgba(138, 255, 242, .45);
+    }
+
+    .expert-card.featured {
+      grid-column: span 2;
+      min-height: 420px;
+    }
+
+    .expert-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(88, 241, 223, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88, 241, 223, .08) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(135deg, rgba(0,0,0,.55), transparent 62%);
+      pointer-events: none;
+    }
+
+    .expert-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .expert-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .expert-avatar {
+      flex: 0 0 76px;
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #062333;
+      font-family: "Cormorant Garamond", "Songti SC", serif;
+      font-size: 34px;
+      font-weight: 700;
+      background:
+        radial-gradient(circle at 30% 20%, #ffffff, transparent 26%),
+        linear-gradient(135deg, #8afff2, #d9b76a);
+      border: 2px solid rgba(138, 255, 242, .78);
+      box-shadow: 0 0 34px rgba(88, 241, 223, .28), inset 0 0 0 1px rgba(255, 255, 255, .45);
+    }
+
+    .expert-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .expert-role {
+      display: inline-flex;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #8afff2;
+      background: rgba(88, 241, 223, .1);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .expert-card h3 {
+      color: #fff;
+      font-size: 26px;
+    }
+
+    .expert-card p {
+      color: rgba(255, 255, 255, .68);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .expert-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .expert-list li {
+      position: relative;
+      padding-left: 20px;
+      color: rgba(255, 255, 255, .76);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .expert-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border: 1px solid #8afff2;
+      transform: rotate(45deg);
+    }
+
+    .expert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .expert-stats div {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, .16);
+      border: 1px solid rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .66);
+      font-size: 12px;
+    }
+
+    .expert-stats b {
+      display: block;
+      color: #d9b76a;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .library-layout {
+      display: block;
+    }
+
+    .patent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .patent-card {
+      min-height: 520px;
+      padding: 22px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      transition: .3s ease;
+      overflow: hidden;
+    }
+
+    .patent-figure {
+      position: relative;
+      height: 270px;
+      margin-bottom: 22px;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(0, 170, 190, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 190, .08) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(238, 251, 252, .92), rgba(255, 255, 255, .72));
+      background-size: 30px 30px, 30px 30px, auto;
+      border: 1px solid rgba(0, 180, 196, .22);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .72), 0 16px 38px rgba(0, 142, 162, .1);
+    }
+
+    .patent-figure::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 92% 0, rgba(88, 241, 223, .22), transparent 34%),
+        linear-gradient(135deg, transparent 0 68%, rgba(217, 183, 106, .12) 68.2% 68.6%, transparent 68.8%);
+      pointer-events: none;
+    }
+
+    .patent-figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: saturate(1.08) contrast(1.03);
+    }
+
+    .white-grid + .patent-detail-panel {
+      display: none;
+    }
+
+    .patent-load-wrap {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .patent-load-btn {
+      min-width: 260px;
+      height: 52px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #062333;
+      font-weight: 900;
+      letter-spacing: .08em;
+      background: linear-gradient(135deg, #8afff2, #d9b76a);
+      box-shadow: 0 18px 36px rgba(31, 154, 184, .18);
+      transition: .25s ease;
+    }
+
+    .patent-load-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 46px rgba(31, 154, 184, .24);
+    }
+
+    .patent-detail-panel {
+      margin-top: 30px;
+      border-radius: 28px;
+      border: 1px solid rgba(31, 154, 184, .22);
+      background:
+        linear-gradient(135deg, rgba(238, 251, 252, .88), rgba(255,255,255,.78)),
+        repeating-linear-gradient(0deg, rgba(31, 154, 184, .06) 0 1px, transparent 1px 34px);
+      box-shadow: 0 22px 55px rgba(15, 80, 116, .1);
+      overflow: hidden;
+    }
+
+    .patent-detail-panel.is-hidden {
+      display: none;
+    }
+
+    .patent-detail-panel summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: #0f3a5a;
+      font-weight: 900;
+      letter-spacing: .05em;
+      border-bottom: 1px dashed rgba(31, 154, 184, .22);
+    }
+
+    .patent-detail-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .patent-detail-panel summary::after {
+      content: "展开 / 收起";
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: #06606f;
+      font-size: 12px;
+      background: rgba(88, 241, 223, .22);
+    }
+
+    .patent-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .patent-detail-card {
+      min-height: 360px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .84);
+      border: 1px solid rgba(31, 154, 184, .16);
+      box-shadow: 0 14px 34px rgba(15, 80, 116, .08);
+      transition: .25s ease;
+    }
+
+    .patent-detail-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 46px rgba(15, 80, 116, .13);
+    }
+
+    .patent-detail-card figure {
+      height: 165px;
+      margin: 0 0 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #eefbfc, #fff);
+      border: 1px solid rgba(31, 154, 184, .18);
+    }
+
+    .patent-detail-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .patent-detail-card h3 {
+      min-height: 48px;
+      font-size: 17px;
+      line-height: 1.42;
+      color: #0f3a5a;
+    }
+
+    .patent-detail-card p {
+      margin-top: 12px;
+      color: rgba(15, 58, 90, .78);
+      line-height: 1.75;
+      font-size: 13.5px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .method-card {
+      position: relative;
+      min-height: 250px;
+      padding: 24px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(0, 150, 170, .13);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      overflow: hidden;
+      transition: .3s ease;
+    }
+
+    .method-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 70px rgba(7, 47, 68, .16);
+    }
+
+    .method-card::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 110px;
+      height: 110px;
+      border-radius: 36px;
+      border: 1px solid rgba(0, 212, 216, .22);
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, rgba(88, 241, 223, .18), transparent);
+    }
+
+    .method-index {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      margin-bottom: 16px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: #06606f;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(88, 241, 223, .22);
+    }
+
+    .method-card h3,
+    .method-card p,
+    .method-card ul {
+      position: relative;
+      z-index: 1;
+    }
+
+    .method-card h3 {
+      color: #0f3a5a;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .method-card p {
+      margin-top: 10px;
+      color: rgba(15, 58, 90, .72);
+      line-height: 1.72;
+      font-size: 13.5px;
+    }
+
+    .method-card ul {
+      margin-top: 14px;
+      padding-left: 18px;
+      color: rgba(15, 58, 90, .76);
+      line-height: 1.75;
+      font-size: 13px;
+    }
+
+    .method-load-wrap {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .method-detail-panel {
+      margin-top: 30px;
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid rgba(31, 154, 184, .22);
+      background:
+        linear-gradient(135deg, rgba(238, 251, 252, .88), rgba(255,255,255,.78)),
+        repeating-linear-gradient(0deg, rgba(31, 154, 184, .06) 0 1px, transparent 1px 34px);
+      box-shadow: 0 22px 55px rgba(15, 80, 116, .1);
+    }
+
+    .method-detail-panel.is-hidden {
+      display: none;
+    }
+
+    .method-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .method-detail-block {
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid rgba(31, 154, 184, .16);
+    }
+
+    .method-detail-block h3 {
+      color: #0f3a5a;
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    .method-detail-block p,
+    .method-detail-block li {
+      color: rgba(15, 58, 90, .78);
+      line-height: 1.75;
+      font-size: 13.5px;
+    }
+
+    .patent-meta {
+      display: flex;
+      gap: 9px;
+      margin: 18px 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #06606f;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(88, 241, 223, .22);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .chart-panel {
+      padding: 30px;
+      border-radius: 30px;
+      background: #062133;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-wrap {
+      height: 330px;
+      margin-top: 20px;
+      border-radius: 24px;
+      background:
+        linear-gradient(rgba(88, 241, 223, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88, 241, 223, .08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      padding: 24px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .trend-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .trend {
+      padding: 24px;
+      border-radius: 26px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+    }
+
+    .trend strong {
+      display: block;
+      color: #007f8d;
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .trend h3 {
+      margin-top: 10px;
+      font-size: 21px;
+    }
+
+    .trend p {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .compare {
+      margin-top: 24px;
+      padding: 26px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, .76);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+    }
+
+    .case-board-link {
+      color: inherit;
+      transition: transform .28s ease, filter .28s ease;
+    }
+
+    .case-board-link:hover {
+      transform: translateY(-6px);
+      filter: saturate(1.05);
+    }
+
+    .landing-case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .landing-case-card {
+      position: relative;
+      min-height: 610px;
+      padding: 28px;
+      border-radius: 32px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .landing-case-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 70px rgba(7, 47, 68, .16);
+    }
+
+    .landing-case-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 88% 0, rgba(88, 241, 223, .22), transparent 30%),
+        linear-gradient(135deg, transparent 0 72%, rgba(217, 183, 106, .12) 72.2% 72.6%, transparent 72.8%);
+      pointer-events: none;
+    }
+
+    .case-visual {
+      position: relative;
+      height: 188px;
+      margin-bottom: 24px;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(0, 170, 190, .1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 190, .1) 1px, transparent 1px),
+        linear-gradient(145deg, #062133, #0a6875);
+      background-size: 30px 30px, 30px 30px, auto;
+      border: 1px solid rgba(88, 241, 223, .22);
+    }
+
+    .case-visual.has-photo {
+      background: #062133;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 18px 42px rgba(7, 47, 68, .18);
+    }
+
+    .case-visual.has-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.005);
+      filter: saturate(1.02) contrast(1.02);
+    }
+
+    .case-visual.has-photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      transform: none;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .08), transparent 32%, rgba(5, 25, 42, .08));
+      clip-path: none;
+      box-shadow: inset 0 0 0 1px rgba(138, 255, 242, .18);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .case-visual::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 190px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      background:
+        linear-gradient(90deg, transparent 0 12%, rgba(255, 255, 255, .55) 12% 17%, transparent 17% 31%, rgba(255, 255, 255, .55) 31% 36%, transparent 36% 50%, rgba(255, 255, 255, .55) 50% 55%, transparent 55% 69%, rgba(255, 255, 255, .55) 69% 74%, transparent 74%),
+        linear-gradient(180deg, rgba(255, 255, 255, .68), rgba(126, 215, 194, .74));
+      clip-path: polygon(0 34%, 50% 0, 100% 34%, 92% 42%, 92% 100%, 8% 100%, 8% 42%);
+      box-shadow: 0 0 38px rgba(88, 241, 223, .22);
+    }
+
+    .case-visual::after {
+      content: attr(data-code);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      color: #8afff2;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      z-index: 2;
+    }
+
+    .case-phase {
+      display: inline-flex;
+      position: relative;
+      z-index: 1;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: #06606f;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(88, 241, 223, .22);
+    }
+
+    .landing-case-card h3 {
+      position: relative;
+      z-index: 1;
+      margin-top: 16px;
+      font-size: 24px;
+      line-height: 1.35;
+      color: var(--deep);
+    }
+
+    .landing-case-card p {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .metric-row {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .metric-pill {
+      padding: 13px 10px;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(88, 241, 223, .2), rgba(255, 255, 255, .62));
+      border: 1px solid rgba(0, 150, 170, .12);
+    }
+
+    .metric-pill b {
+      display: block;
+      color: #007f8d;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .metric-pill span {
+      display: block;
+      margin-top: 6px;
+      color: #607986;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .case-flow-mini {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .case-flow-mini span {
+      padding: 10px 12px;
+      border-left: 3px solid var(--cyan);
+      border-radius: 12px;
+      color: #345a69;
+      background: rgba(238, 249, 251, .72);
+      font-size: 13px;
+    }
+
+    .case-summary-band {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .case-summary-card {
+      padding: 22px;
+      border-radius: 24px;
+      color: white;
+      background: linear-gradient(145deg, #062133, #0a6875);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .12);
+    }
+
+    .case-summary-card b {
+      display: block;
+      color: #8afff2;
+      font-size: 22px;
+    }
+
+    .case-summary-card span {
+      display: block;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, .68);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+
+    th,
+    td {
+      padding: 16px 18px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0, 150, 170, .12);
+      color: #425d6a;
+      font-size: 14px;
+    }
+
+    th {
+      color: #073247;
+      background: rgba(88, 241, 223, .16);
+      font-weight: 900;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .support-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+    }
+
+    .form-card {
+      padding: 32px;
+      border-radius: 32px;
+      color: white;
+      background: linear-gradient(145deg, #062133, #0a6976);
+      box-shadow: var(--shadow);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: rgba(255, 255, 255, .72);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid rgba(88, 241, 223, .23);
+      outline: none;
+      border-radius: 15px;
+      color: white;
+      background: rgba(0, 0, 0, .16);
+      padding: 13px 14px;
+    }
+
+    .field textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .flow-card {
+      padding: 32px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(0, 150, 170, .13);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+    }
+
+    .flow {
+      position: relative;
+      display: grid;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .flow::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      background: linear-gradient(var(--cyan), rgba(0, 212, 216, .08));
+    }
+
+    .flow-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(238, 249, 251, .8);
+    }
+
+    .node {
+      position: relative;
+      z-index: 1;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #062333;
+      font-weight: 900;
+      background: linear-gradient(135deg, #8afff2, #d9b76a);
+    }
+
+    .flow-step h4 {
+      font-size: 17px;
+    }
+
+    .flow-step p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .state {
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #007f8d;
+      background: rgba(88, 241, 223, .22);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .support-card {
+      min-height: 190px;
+      padding: 24px;
+      border: 1px solid rgba(0, 150, 170, .13);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 16px 45px rgba(16, 59, 78, .08);
+      transition: .3s ease;
+    }
+
+    .footer {
+      padding: 56px 54px;
+      color: rgba(255, 255, 255, .68);
+      background: #061927;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .footer strong {
+      color: white;
+      letter-spacing: .14em;
+    }
+
+    .toast {
+      position: fixed;
+      right: 34px;
+      bottom: 34px;
+      z-index: 80;
+      padding: 15px 18px;
+      border-radius: 18px;
+      color: white;
+      background: rgba(6, 33, 51, .9);
+      border: 1px solid rgba(88, 241, 223, .24);
+      box-shadow: var(--shadow);
+      transform: translateY(30px);
+      opacity: 0;
+      transition: .3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="徽脉智护首页">
+        <span class="seal"></span>
+        <span>徽脉智护<small>HUI HERITAGE AI OPERATIONS</small></span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#home">首页</a>
+        <a href="#solution-overview">方案展示</a>
+        <a href="#cases-detail">落地案例</a>
+        <a href="#patents">专利库</a>
+        <a href="#experts">专家库</a>
+        <a href="#methods">工法库</a>
+        <a href="#support">问题售后</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-grid"></div>
+        <div class="hero-inner">
+          <div>
+            <div class="eyebrow"><span class="pulse-dot"></span>智慧城市文物数字化建设标准适配平台</div>
+            <h1>古建筑全域感知 <span>AI 智能运维治理系统</span></h1>
+            <p>面向古建文物保护数字化赛道，融合空天地一体化全域监测、AI 病害智能识别与数字孪生古建管护，构建从感知、研判、派单到维保复盘的闭环治理能力。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#experts">进入专家库</a>
+              <a class="btn btn-ghost" href="#cases-detail">查看落地案例</a>
+            </div>
+          </div>
+
+          <div class="heritage-orbit" aria-label="古建数字孪生监测示意">
+            <div class="scan-line"></div>
+            <div class="pagoda">
+              <span class="roof r1"></span><span class="body-block b1"></span>
+              <span class="roof r2"></span><span class="body-block b2"></span>
+              <span class="roof r3"></span><span class="body-block b3"></span>
+              <span class="roof r4"></span><span class="body-block b4"></span>
+            </div>
+            <div class="sensor s1">裂缝<br>识别</div>
+            <div class="sensor s2">倾斜<br>监测</div>
+            <div class="sensor s3">BIM<br>孪生</div>
+            <div class="sensor s4">环境<br>感知</div>
+          </div>
+        </div>
+        <div class="hero-ribbon">
+          <a class="ribbon-item" href="#solution-overview"><strong>方案展示</strong><span>多模型融合 + 数字孪生方案</span></a>
+          <a class="ribbon-item" href="#overview"><strong>全域感知</strong><span>无人机、IoT、遥感协同</span></a>
+          <a class="ribbon-item" href="#advantages"><strong>核心优势</strong><span>AI 研判与闭环处置</span></a>
+          <a class="ribbon-item" href="#cases"><strong>落地案例</strong><span>街区、寺观、遗址多场景</span></a>
+          <a class="ribbon-item" href="#functions"><strong>功能导航</strong><span>六大业务模块入口</span></a>
+          <a class="ribbon-item" href="#cooperation"><strong>科研合作</strong><span>产学研联合验证</span></a>
+        </div>
+      </section>
+
+      <section class="section solution-overview" id="solution-overview">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">SOLUTION SHOWCASE</div>
+            <h2>方案展示 · 多模型融合 + 数字孪生智能保护系统</h2>
+          </div>
+          <p class="lead">面向古村落古建筑保护中损伤识别难、数字化程度低、运维管理粗放等痛点，构建“损伤智能识别 → 高精度数字孪生 → 全域智能运维”三位一体的科学化、精细化、智能化保护方案。</p>
+        </div>
+        <div class="solution-grid">
+          <article class="solution-card reveal">
+            <span class="solution-tag">CORE 01</span>
+            <h3>多模型融合古建损伤智能监测</h3>
+            <p>YOLOv8 检测 + DeepLabv3+ 分割 + SegFormer 边界优化，三级级联架构覆盖裂缝、剥落、腐蚀、污染等病害类型。</p>
+            <div class="solution-chips">
+              <span>识别 ≥90%</span><span>微病害 ≥80%</span><span>边界 ≥85%</span><span>覆盖 ≥93%</span>
+            </div>
+          </article>
+          <article class="solution-card reveal">
+            <span class="solution-tag">CORE 02</span>
+            <h3>BIM + GIS 高精度数字孪生平台</h3>
+            <p>基于点云、测绘图纸、构件尺寸与材料工艺数据，参数化分层建模屋顶、斗拱、梁柱、墙体、台基。</p>
+            <div class="solution-chips">
+              <span>还原度 ≥90%</span><span>纹理 ≥85%</span><span>参数 ≥80%</span><span>误差 ≤1.5‰</span>
+            </div>
+          </article>
+          <article class="solution-card reveal">
+            <span class="solution-tag">CORE 03</span>
+            <h3>全域感知 + AI 智能运维治理</h3>
+            <p>环境 / 结构 / 视频 / 设备 / 空间五类感知，配合八步运维流程，实现主动治理型智能运维。</p>
+            <div class="solution-chips">
+              <span>监测 +60%</span><span>响应 +80%</span><span>协同 +70%</span><span>人力 -50%</span>
+            </div>
+          </article>
+        </div>
+        <div class="solution-cta reveal">
+          <a class="btn btn-primary" href="#solution">查看完整方案</a>
+          <span class="solution-meta">已申请多项国家专利与软件著作权 · 技术成熟度高 · 可复用于古村落、古建筑、文物保护场景</span>
+        </div>
+      </section>
+
+      <section class="section" id="overview">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">PROJECT OVERVIEW</div>
+            <h2>从“看得见”到“管得准”的古建智慧运维平台</h2>
+          </div>
+          <p class="lead">平台以古建筑结构安全、材料病害、环境扰动和修缮履历为核心对象，建立城市级文物保护数据资产与智能运维治理流程。</p>
+        </div>
+        <div class="tech-overview">
+          <div class="dark-panel reveal">
+            <h3>全域感知监测技术概述</h3>
+            <p>通过卫星遥感、无人机航测、激光点云、结构传感器、温湿度与空气质量监测设备，形成“空、天、地、物、人”多源协同感知网络。</p>
+            <div class="pipeline">
+              <div class="pipe-step"><b>01 数据采集</b><span>影像、点云、IoT、巡检记录</span></div>
+              <div class="pipe-step"><b>02 智能识别</b><span>裂缝、风化、渗漏、变形</span></div>
+              <div class="pipe-step"><b>03 风险研判</b><span>等级评估、趋势预测、预警推送</span></div>
+              <div class="pipe-step"><b>04 运维闭环</b><span>工单派发、修缮留痕、复盘归档</span></div>
+            </div>
+          </div>
+          <div class="white-grid">
+            <article class="white-card reveal">
+              <div class="icon">空</div>
+              <h3>空天地一体化全域监测</h3>
+              <p>支持区域级遥感巡查、片区级无人机建模与构件级传感监测，减少人工巡检盲区。</p>
+            </article>
+            <article class="white-card reveal">
+              <div class="icon">AI</div>
+              <h3>AI 病害智能识别</h3>
+              <p>对木构、砖石、彩绘、屋面等多类型病害进行分割识别、面积量化和风险分级。</p>
+            </article>
+            <article class="white-card reveal">
+              <div class="icon">孪</div>
+              <h3>数字孪生古建管护</h3>
+              <p>将 BIM、点云、传感数据与修缮档案挂接到三维空间，实现构件级管护追踪。</p>
+            </article>
+            <article class="white-card reveal">
+              <div class="icon">治</div>
+              <h3>领域治理标准闭环</h3>
+              <p>围绕问题发现、研判派单、施工处置、验收归档建立可视化协同流程。</p>
+            </article>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="section" id="advantages">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">CORE ADVANTAGES</div>
+            <h2>古建智慧运维核心优势</h2>
+          </div>
+          <p class="lead">围绕“监测准确、识别高效、治理可追溯”构建平台差异化能力，适配文保单位、城市更新机构与科研团队协作。</p>
+        </div>
+        <div class="advantages">
+          <article class="adv-card reveal">
+            <span class="num">01</span>
+            <h3>多源数据融合，形成城市级文保态势</h3>
+            <p>跨设备、跨项目、跨行政区统一接入，实现风险对象、监测点位、历史维修与责任主体关联。</p>
+          </article>
+          <article class="adv-card reveal">
+            <span class="num">02</span>
+            <h3>专家协同，提升项目落地质量</h3>
+            <p>汇聚文保工程、数字孪生、结构防灾与项目运营人才，为古建修复和平台建设提供跨学科支撑。</p>
+          </article>
+          <article class="adv-card reveal">
+            <span class="num">03</span>
+            <h3>工单闭环，沉淀可审计管护资产</h3>
+            <p>故障报修、专家咨询、维保申请与项目售后统一流转，形成长期可复用治理知识库。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="cases">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">LANDING CASES</div>
+            <h2>项目落地案例展示</h2>
+          </div>
+          <p class="lead">覆盖历史街区、古塔寺观、木构院落、遗址公园等典型古建保护场景，支持从单体建筑到片区级治理扩展。点击下方卡片或地图任意区域可跳转至完整落地案例板块。</p>
+        </div>
+        <a class="case-board case-board-link reveal" href="#cases-detail" aria-label="跳转到落地案例详情">
+          <div class="map-card">
+            <span class="pin p1" data-label="青云寺大堂修复"></span>
+            <span class="pin p2" data-label="望溪村数字化修复"></span>
+            <span class="pin p3" data-label="查济古村三大感知"></span>
+            <span class="pin p4" data-label="徽派古村全域治理"></span>
+          </div>
+          <div class="case-list">
+            <article class="case-item">
+              <div class="case-thumb"></div>
+              <div>
+                <h3>青云寺大堂修复工程</h3>
+                <p>整体空间建模 + 单构件分析，修复构件 32 组，效率提升 60%，还原精度 90%。</p>
+              </div>
+            </article>
+            <article class="case-item">
+              <div class="case-thumb"></div>
+              <div>
+                <h3>望溪村破损建筑数字化修复</h3>
+                <p>GIS 空间分析 + UV 纹理优化，空间定位误差 1-3mm，建模精度 ≤±0.1mm。</p>
+              </div>
+            </article>
+            <article class="case-item">
+              <div class="case-thumb"></div>
+              <div>
+                <h3>查济古村三大感知试点</h3>
+                <p>全域 / 结构 / 空间感知联动，病害识别准确率 ≥85%，单根柱成本降低 60%。</p>
+              </div>
+            </article>
+            <article class="case-item">
+              <div class="case-thumb"></div>
+              <div>
+                <h3>徽派古村数字化修复矩阵</h3>
+                <p>多场景落地：传承断层修复 / 古民居修复 / 文旅古镇 / 文旅数字化融合。</p>
+              </div>
+            </article>
+          </div>
+        </a>
+      </section>
+
+      <section class="section" id="functions">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">SYSTEM NAVIGATION</div>
+            <h2>系统功能导航入口</h2>
+          </div>
+          <p class="lead">六大核心入口覆盖首页总览、落地案例、知识产权、专家资源、修缮工法和售后运维闭环。</p>
+        </div>
+        <div class="function-nav">
+          <a class="function-tile reveal" href="#home"><span class="tile-index">MODULE 01</span><h3>首页</h3><p>方案展示、技术亮点、案例展示和科研合作入口。</p></a>
+          <a class="function-tile reveal" href="#cases-detail"><span class="tile-index">MODULE 02</span><h3>落地案例</h3><p>徽派古村数字化修复与全域感知治理标杆案例。</p></a>
+          <a class="function-tile reveal" href="#patents"><span class="tile-index">MODULE 03</span><h3>专利库</h3><p>古建修护、结构加固、检测装置与工程配套专利查询。</p></a>
+          <a class="function-tile reveal" href="#experts"><span class="tile-index">MODULE 04</span><h3>专家库</h3><p>专家顾问、项目创始人、技术顾问与运营成员协同展示。</p></a>
+          <a class="function-tile reveal" href="#methods"><span class="tile-index">MODULE 05</span><h3>工法库</h3><p>古村古建修缮工法、施工要点与案例经验沉淀。</p></a>
+          <a class="function-tile reveal" href="#support"><span class="tile-index">MODULE 06</span><h3>问题售后</h3><p>报修提交、工单流转、咨询与维保申请闭环。</p></a>
+        </div>
+      </section>
+
+      <section class="section" id="cooperation">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">RESEARCH COOPERATION</div>
+            <h2>科研合作介绍</h2>
+          </div>
+          <p class="lead">面向高校、文博机构、设计院、运维单位开放联合课题、模型验证、标准共建与示范应用合作。</p>
+        </div>
+        <div class="coop">
+          <article class="coop-card reveal"><strong>联合课题</strong><p>围绕古建病害智能识别、传感器布设策略、保护阈值模型开展研究。</p></article>
+          <article class="coop-card reveal"><strong>数据共建</strong><p>建立多类型古建病害样本库、点云构件库与修缮案例知识图谱。</p></article>
+          <article class="coop-card reveal"><strong>示范场景</strong><p>为历史文化街区、文保院落、遗址公园提供平台试点和评估验证。</p></article>
+        </div>
+      </section>
+
+      <section class="section solution-detail" id="solution">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">FULL SOLUTION</div>
+            <h2>古村落古建筑保护数字化技术方案</h2>
+          </div>
+          <p class="lead">基于多模型融合与数字孪生的智能保护系统：以三项核心技术为支撑，从损伤智能识别、高精度数字孪生建模到全域智能运维，构建完整的数字化保护体系。点击右上角“方案展示”可返回首页概览。</p>
+        </div>
+
+        <article class="sol-block reveal">
+          <header class="sol-head">
+            <span class="sol-index">01</span>
+            <div>
+              <h3>多模型融合驱动的古建损伤智能监测分析技术</h3>
+              <p>采用“检测—分割—优化”三级级联架构，融合三种深度学习模型，对古建筑外立面与构件损伤实现自动化精细识别。</p>
+            </div>
+          </header>
+          <div class="sol-body">
+            <div class="sol-text-grid">
+              <div class="sol-col">
+                <h4>技术原理</h4>
+                <ul>
+                  <li><b>YOLOv8</b>：快速检测与目标定位，精确锁定 ROI</li>
+                  <li><b>DeepLabv3+</b>：稳定分割，生成完整损伤区域</li>
+                  <li><b>SegFormer</b>：边界优化，精细化提升分割精度</li>
+                </ul>
+              </div>
+              <div class="sol-col">
+                <h4>多源数据采集</h4>
+                <ul>
+                  <li>外部无人机：高空俯瞰，建筑整体外观</li>
+                  <li>高精度影像：细节拍摄，捕捉细微损伤</li>
+                  <li>内部扫描仪：结构扫描，获取内部构造</li>
+                  <li>图像预处理：尺寸统一、归一化、数据增强</li>
+                </ul>
+              </div>
+              <div class="sol-col sol-metrics">
+                <h4>识别指标</h4>
+                <div class="metric-row"><span>高精度损伤识别</span><b>≥ 90%</b></div>
+                <div class="metric-row"><span>微小病害识别</span><b>≥ 80%</b></div>
+                <div class="metric-row"><span>结构边界分割</span><b>≥ 85%</b></div>
+                <div class="metric-row"><span>检测覆盖范围</span><b>≥ 93%</b></div>
+                <p class="metric-foot">支持识别：裂缝 / 剥落 / 腐蚀 / 污染 / 完好区域</p>
+              </div>
+            </div>
+            <aside class="sol-visuals" aria-label="多模型融合技术配图">
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech01-fusion.png" alt="多模型融合识别流程图">
+                <figcaption>多模型融合识别流程：检测、分割、边界优化三级联动。</figcaption>
+              </figure>
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech01-pipeline.png" alt="古建损伤识别技术原理流程图">
+                <figcaption>从点云数据输入到精细分割输出的完整技术链路。</figcaption>
+              </figure>
+            </aside>
+          </div>
+        </article>
+
+        <article class="sol-block reveal">
+          <header class="sol-head">
+            <span class="sol-index">02</span>
+            <div>
+              <h3>BIM + GIS 高精度数字孪生模型平台</h3>
+              <p>基于多源数据构建参数化、分层化、可追溯的高精度三维数字档案，覆盖从构件提取到纹理输出的完整流程。</p>
+            </div>
+          </header>
+          <div class="sol-body">
+            <div class="sol-text-grid">
+              <div class="sol-col">
+                <h4>分层建模对象</h4>
+                <ul>
+                  <li>屋顶建模 / 斗拱建模</li>
+                  <li>梁柱建模 / 墙体建模</li>
+                  <li>台基建模</li>
+                  <li>材料类型 + 工艺做法 + 历史资料</li>
+                </ul>
+              </div>
+              <div class="sol-col">
+                <h4>八步技术流程</h4>
+                <ol class="sol-steps">
+                  <li>构件提取与建模</li>
+                  <li>空间坐标映射</li>
+                  <li>GIS 建库与管理</li>
+                  <li>图像处理与拼接</li>
+                  <li>UV 展开与优化</li>
+                  <li>纹理映射与贴图</li>
+                  <li>材料渲染与增强</li>
+                  <li>高精度纹理模型输出</li>
+                </ol>
+              </div>
+              <div class="sol-col sol-metrics">
+                <h4>模型指标</h4>
+                <div class="metric-row"><span>模型还原度</span><b>≥ 90%</b></div>
+                <div class="metric-row"><span>纹理匹配度</span><b>≥ 85%</b></div>
+                <div class="metric-row"><span>参数完整率</span><b>≥ 80%</b></div>
+                <div class="metric-row"><span>空间误差</span><b>≤ 1.5‰</b></div>
+                <p class="metric-foot">输出：可永久保存与可视化展示的高精度三维数字档案</p>
+              </div>
+            </div>
+            <aside class="sol-visuals" aria-label="数字孪生模型配图">
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech02-twin.gif" alt="高精度实景孪生模型动态图">
+              </figure>
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech02-pipeline.png" alt="BIM GIS 数字孪生技术流程图">
+                <figcaption>BIM + GIS 建模流程：从构件提取到高精度纹理模型输出。</figcaption>
+              </figure>
+            </aside>
+          </div>
+        </article>
+
+        <article class="sol-block reveal">
+          <header class="sol-head">
+            <span class="sol-index">03</span>
+            <div>
+              <h3>全域感知 + AI 智能运维领域治理系统</h3>
+              <p>融合 IoT 全域感知与 AI 智能运维，把传统人工管理升级为主动化、智能化、协同化、自学习化的治理模式。</p>
+            </div>
+          </header>
+          <div class="sol-body">
+            <div class="sol-text-grid">
+              <div class="sol-col">
+                <h4>全域感知层</h4>
+                <ul>
+                  <li>环境感知：气象站、环境监测设备</li>
+                  <li>结构感知：结构健康监测传感器</li>
+                  <li>视频感知：监控摄像头、无人机巡检</li>
+                  <li>设备感知：保护设备状态监测</li>
+                  <li>空间感知：位置与分布监测</li>
+                </ul>
+                <p class="sol-note">边缘网关：数据接入 / 协议解析 / 边缘计算 / 本地存储 / 断点续传</p>
+              </div>
+              <div class="sol-col">
+                <h4>八步运维流程</h4>
+                <ol class="sol-steps">
+                  <li>感知状态</li>
+                  <li>AI 研判</li>
+                  <li>秒级响应</li>
+                  <li>协同处置</li>
+                  <li>自动派单</li>
+                  <li>AI 辅助方案</li>
+                  <li>维修管理</li>
+                  <li>系统学习自升级</li>
+                </ol>
+              </div>
+              <div class="sol-col sol-metrics">
+                <h4>治理指标</h4>
+                <div class="metric-row"><span>监测精度提升</span><b>+ 60%</b></div>
+                <div class="metric-row"><span>故障响应提升</span><b>+ 80%</b></div>
+                <div class="metric-row"><span>协同效率提升</span><b>+ 70%</b></div>
+                <div class="metric-row"><span>人力劳动降低</span><b>- 50%</b></div>
+                <p class="metric-foot">态势总览 · 设备管理 · 智能巡检 · 告警中心 · 运维管理 · 数据分析 · 系统管理</p>
+              </div>
+            </div>
+            <aside class="sol-visuals" aria-label="全域感知与智能运维配图">
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech03-dashboard.png" alt="AI 智能运维治理系统界面图">
+                <figcaption>AI 智能运维治理系统：汇聚态势总览、告警、巡检与设备状态。</figcaption>
+              </figure>
+              <figure class="sol-figure">
+                <img src="assets/solutions/tech03-sense.png" alt="全域感知层架构图">
+                <figcaption>全域感知层：通过物联感知设备实现城市化状态实时采集。</figcaption>
+              </figure>
+            </aside>
+          </div>
+        </article>
+
+        <div class="sol-summary reveal">
+          <h3>方案总结</h3>
+          <p>三项核心技术有机融合，形成古村落古建筑保护的完整数字化解决方案：损伤智能识别提供决策数据支撑、数字孪生建模建立永久档案、智能运维管理构建主动治理体系。方案已申请多项国家专利和软件著作权，第一发明人均为团队成员，可广泛应用于古村落、古建筑、文物保护等领域。</p>
+          <a class="btn btn-ghost" href="#solution-overview">返回方案概览</a>
+        </div>
+      </section>
+
+      <section class="section" id="cases-detail">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">IMPLEMENTATION CASES</div>
+            <h2>落地案例：徽派古村数字化修复实践</h2>
+          </div>
+          <p class="lead">基于上传的《徽派古村修复案例总结》提炼，展示青云寺、望溪村、查济古村三个真实应用场景，突出精准扫描识别、高精度修复重建与 AI 智能运维治理系统的落地成效。</p>
+        </div>
+
+        <div class="landing-case-grid">
+          <article class="landing-case-card reveal">
+            <div class="case-visual has-photo" data-code="CASE 01 · QINGYUN TEMPLE">
+              <img src="assets/cases/qingyun-temple.png" alt="青云寺大堂修复工程风格化案例图">
+            </div>
+            <span class="case-phase">一期完工 · 二期签约</span>
+            <h3>青云寺大堂修复工程</h3>
+            <p>针对原址大堂内部局部破损开裂，平台通过破损点检索与精准分割，结合整体空间模型、损伤构件检测、单构件分析和细部放大识别，完成大堂构件级修复辅助。</p>
+            <div class="metric-row">
+              <div class="metric-pill"><b>32组</b><span>修复构件</span></div>
+              <div class="metric-pill"><b>60%</b><span>效率提升</span></div>
+              <div class="metric-pill"><b>90%</b><span>还原精度</span></div>
+            </div>
+            <div class="case-flow-mini">
+              <span>破损处检测：检索破损点并精准分割</span>
+              <span>整体空间模型：建立大堂三维空间结构</span>
+              <span>细部识别：对损伤构件进行放大研判</span>
+            </div>
+          </article>
+
+          <article class="landing-case-card reveal">
+            <div class="case-visual has-photo" data-code="CASE 02 · WANGXI VILLAGE">
+              <img src="assets/cases/wangxi-village.png" alt="望溪村破损建筑数字化修复风格化案例图">
+            </div>
+            <span class="case-phase">试点合同 · 持续优化</span>
+            <h3>望溪村破损建筑数字化修复项目</h3>
+            <p>项目面向望溪村破损建筑修复方案设计，通过 GIS 空间分析、UV 纹理展开优化和模型搭建，形成精准空间定位、纹理优化与三维修复表达的一体化流程。</p>
+            <div class="metric-row">
+              <div class="metric-pill"><b>1-3mm</b><span>定位误差</span></div>
+              <div class="metric-pill"><b>90%</b><span>效率提升</span></div>
+              <div class="metric-pill"><b>≤±0.1mm</b><span>建模误差</span></div>
+            </div>
+            <div class="case-flow-mini">
+              <span>GIS 空间分析：建立村庄建筑空间定位体系</span>
+              <span>UV 纹理展开优化：提升修复模型表达效果</span>
+              <span>模型搭建：支撑后续破损建筑扫描与修复</span>
+            </div>
+          </article>
+
+          <article class="landing-case-card reveal">
+            <div class="case-visual has-photo" data-code="CASE 03 · CHAJI VILLAGE">
+              <img src="assets/cases/chaji-before-after.png" alt="查济古村修复前后对比风格化案例图">
+            </div>
+            <span class="case-phase">意向合同 · 50 万元</span>
+            <h3>查济古村修复项目</h3>
+            <p>项目建立全域感知、结构感知、空间感知三大体系，结合损伤构件监测、协同治理与现场及时修复，推动古村保护从被动维护转向主动防控。</p>
+            <div class="metric-row">
+              <div class="metric-pill"><b>≥85%</b><span>病害识别</span></div>
+              <div class="metric-pill"><b>≥4h</b><span>预警提前</span></div>
+              <div class="metric-pill"><b>60%</b><span>成本降低</span></div>
+            </div>
+            <div class="case-flow-mini">
+              <span>全域感知：监测古村整体状态</span>
+              <span>结构感知：持续感知损伤构件变化</span>
+              <span>协同治理：现场修复、实时监测与复盘归档</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="case-summary-band reveal">
+          <div class="case-summary-card"><b>3类技术</b><span>精准扫描识别、高精度修复重建、AI 智能运维治理系统协同落地。</span></div>
+          <div class="case-summary-card"><b>4类场景</b><span>传承断层修复、古民居修复、文旅古镇建设、文旅数字化融合。</span></div>
+          <div class="case-summary-card"><b>主动防控</b><span>从被动维护走向全生命周期智慧运维，提前发现并处置风险。</span></div>
+          <div class="case-summary-card"><b>可复制</b><span>沉淀模型检索、空间分析、构件识别和协同治理的标准化方案。</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="patents">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">PATENT LIBRARY</div>
+            <h2>专利库：知识产权资产收纳与场景查询</h2>
+          </div>
+          <p class="lead">系统收纳古建筑木结构修缮加固相关专利，支持按实用新型、榫卯节点、椽条、木梁、柱脚等专业方向进行场景化查询。</p>
+        </div>
+        <div class="library-layout">
+          <div class="patent-grid">
+            <article class="patent-card reveal">
+              <figure class="patent-figure">
+                <img src="assets/patents/tenon-mortise-node.png" alt="一种古建筑木结构榫卯节点加固装置专利附图" />
+              </figure>
+              <h3>一种古建筑木结构榫卯节点加固装置</h3>
+              <div class="patent-meta"><span class="chip">实用新型</span><span class="chip">榫卯节点加固</span></div>
+              <p>摘要：通过弧形主板、弧形副板、固定柱、升降柱和弧形加固板形成可调式加固结构，旋钮带动螺杆与锥齿轮传动，使加固板贴合横梁并增强梁柱榫卯节点稳定性；内侧橡胶垫可减少对原木构件的直接挤压。适用场景：古建筑梁柱节点松动、榫卯变形、节点承载力不足等保护性修缮。</p>
+            </article>
+            <article class="patent-card reveal">
+              <figure class="patent-figure">
+                <img src="assets/patents/rafter-repair-component.png" alt="一种古建筑中椽条断裂修缮的加固组件专利附图" />
+              </figure>
+              <h3>一种古建筑中椽条断裂修缮的加固组件</h3>
+              <div class="patent-meta"><span class="chip">实用新型</span><span class="chip">椽条断裂修缮</span></div>
+              <p>摘要：由四个 L 型零件和若干一字型零件连接组成包覆通道，通过螺栓、螺母或榫头榫眼结构固定在椽条外周，对断裂椽条进行局部修缮与刚度增强，减少屋面大规模拆卸。适用场景：古建筑屋面椽条局部断裂、受损但不宜整体更换的修缮加固。</p>
+            </article>
+            <article class="patent-card reveal">
+              <figure class="patent-figure">
+                <img src="assets/patents/beam-anchor-repair.png" alt="一种古建筑木梁损坏段锚固修复加固件专利附图" />
+              </figure>
+              <h3>一种古建筑木梁损坏段锚固修复加固件</h3>
+              <div class="patent-meta"><span class="chip">实用新型</span><span class="chip">木梁锚固修复</span></div>
+              <p>摘要：在木梁损坏处设置清理槽和第一十字槽，并在修复板上设置第二十字槽，使加固连接块吻合插接于木梁与修复板之间，再通过内嵌螺钉螺纹连接，使修复板与原木梁形成整体。适用场景：古建筑木梁局部损坏、侧壁缺损、需锚固修复和整体稳定性提升的场景。</p>
+            </article>
+            <article class="patent-card reveal">
+              <figure class="patent-figure">
+                <img src="assets/patents/column-foot-reinforcement.png" alt="一种木结构加固柱脚专利附图" />
+              </figure>
+              <h3>一种木结构加固柱脚</h3>
+              <div class="patent-meta"><span class="chip">实用新型</span><span class="chip">木结构柱脚加固</span></div>
+              <p>摘要：通过连接座、预埋钢板、竖向铁柱、反向双头螺纹杆、铁箍和橡胶垫片组成柱脚限位结构，将木柱与柱基可靠连接，降低水平荷载或地震作用下的柱脚位移风险。适用场景：古建筑木柱柱脚位移控制、基础连接薄弱修复、柱脚稳定性提升。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-band" id="experts">
+        <div class="section">
+          <div class="section-head reveal">
+            <div>
+              <div class="kicker">EXPERT LIBRARY</div>
+              <h2>专家库：专家领航与多学科协同攻坚团队</h2>
+            </div>
+          </div>
+          <div class="expert-grid">
+            <article class="expert-card featured reveal">
+              <div class="expert-top">
+                <div class="expert-avatar"><img src="assets/experts/yang.png" alt="杨维好专家头像"></div>
+                <div>
+                  <span class="expert-role">专家顾问</span>
+                  <h3>杨维好</h3>
+                </div>
+              </div>
+              <p>团队核心专家顾问，长期主持国家级科研项目与重大工程关键技术研究，为古建修复、防灾治理和复杂结构施工提供学术与工程经验支撑。</p>
+              <ul class="expert-list">
+                <li>全国五一劳动勋章获得者。</li>
+                <li>主持国家技术创新项目、国家自然科学基金项目等 70 余项课题研究。</li>
+                <li>获国家科技进步二等奖 1 项。</li>
+                <li>“600m 特厚表土层冻结法凿井关键技术”相关成果中，教授排名第一。</li>
+              </ul>
+              <div class="expert-stats">
+                <div><b>70+</b><span>国家级及重点课题</span></div>
+                <div><b>1项</b><span>国家科技进步二等奖</span></div>
+                <div><b>第一</b><span>关键技术成果排名</span></div>
+              </div>
+            </article>
+
+
+
+            <article class="expert-card reveal">
+              <div class="expert-top">
+                <div class="expert-avatar"><img src="assets/experts/sun.png" alt="孙强专家头像"></div>
+                <div>
+                  <span class="expert-role">技术顾问</span>
+                  <h3>孙强</h3>
+                </div>
+              </div>
+              <p>聚焦传统建筑灾害防治、建筑振动与营造施工关键技术，为古村落保护方案提供结构安全与工程技术指导。</p>
+              <ul class="expert-list">
+                <li>安徽省高校学科领头人培养对象。</li>
+                <li>中国标准化协会建筑振动专业委员会委员。</li>
+                <li>承担国家“十二五”科技支撑计划课题。</li>
+                <li>研究方向覆盖徽州传统建筑灾害防治与营造施工关键技术。</li>
+              </ul>
+            </article>
+
+
+
+
+          </div>
+          <div class="patent-load-wrap">
+            <button class="patent-load-btn" id="loadPatentDetails" type="button">查看完整专利</button>
+          </div>
+          <div class="patent-detail-panel is-hidden" id="patentDetailsPanel">
+            <div class="patent-detail-grid">
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p01-wall-connector.png" alt="装配式建筑墙连接装置专利图"></figure>
+                <h3>一种方便拆装的装配式建筑墙连接装置</h3>
+                <p>围绕装配式墙体连接需求设计可拆装节点结构，提升构件连接、定位和后期维护便利性，可服务建筑模块化施工场景。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p02-beam-connector.png" alt="古建筑木梁结构安装用连接件专利图"></figure>
+                <h3>一种古建筑木梁结构安装用连接件</h3>
+                <p>面向古建筑木梁安装与连接稳定性问题，提供辅助连接构件，改善梁体安装定位、节点受力和后续检修便利性。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p03-threaded-steel-pipe.png" alt="木梁损坏段螺纹钢管修复加固件专利图"></figure>
+                <h3>一种新型木梁损坏段螺纹钢管修复加固件</h3>
+                <p>利用螺纹钢管与连接结构对木梁损坏段进行局部补强，适用于木梁开裂、腐朽或局部承载能力不足的加固修复。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p04-column-foot-tie.png" alt="徽派古建筑柱脚加固方法专利图"></figure>
+                <h3>一种徽派古建筑内嵌式铁柱与螺纹杆拉结铁箍加固柱脚的方法</h3>
+                <p>通过内嵌式铁柱、反向双头螺纹杆与铁箍组合，增强徽派古建筑柱脚与基础连接性能，提高柱脚抗滑移与整体稳定能力。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p05-truss-iron.png" alt="交角铁活加固桁条方法专利图"></figure>
+                <h3>一种交角铁活加固桁条的方法</h3>
+                <p>在桁条交接处通过十字形铁板与铁钉等构造进行加固，兼顾糟朽剔补、顺纹镶补和节点连接强度提升。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p06-concrete-ratio.png" alt="混凝土自动配比装置专利图"></figure>
+                <h3>一种建筑施工用混凝土自动配比装置</h3>
+                <p>面向施工材料配置过程，提供自动化配比和供料控制装置，提高混凝土配料效率与比例稳定性，可服务修复施工配套环节。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p07-oblique-tenon.png" alt="木结构斜拉榫连接柱与梁节点专利图"></figure>
+                <h3>一种木结构斜拉榫连接柱与梁节点</h3>
+                <p>通过斜拉榫、大头楔与柱梁开槽插接形成木结构整体连接节点，增强柱梁连接抗拉、抗剪和传统榫卯协同性能。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p08-railing-fix.png" alt="古建筑修复木质栏杆固定结构专利图"></figure>
+                <h3>一种古建筑修复木质栏杆固定结构</h3>
+                <p>针对古建筑木质栏杆修复固定需求，设计稳定连接与支撑构造，提高栏杆安装牢固性与修缮后的安全使用性能。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p09-column-scarf.png" alt="木柱抄手榫墩接加固方法专利图"></figure>
+                <h3>一种木柱抄手榫墩接加固方法</h3>
+                <p>通过原柱与墩接柱榫头搭接、铁箍包裹等方式完成柱身续接加固，适用于传统木柱腐朽、截面损伤后的保护性修复。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p10-beam-tenon-reinforce.png" alt="木梁榫头加固结构专利图"></figure>
+                <h3>一种木梁榫头加固结构</h3>
+                <p>针对木梁榫头受损、松动或承载不足场景设置加固构造，提升梁端榫头与节点连接可靠性，减少传统构件更换量。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p11-internal-damage-detect.png" alt="木构件内部残损检测装置专利图"></figure>
+                <h3>一种古建筑木构件内部残损检测装置</h3>
+                <p>通过连接套筒、检测块、螺纹传动等结构伸入木构件残损口，辅助检测内部残损情况，为修复前评估提供工具支撑。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p12-steel-wood-fire-test.png" alt="钢木结构高温加载实验测试装置专利图"></figure>
+                <h3>一种钢木结构高温下加载实验测试装置</h3>
+                <p>用于钢木结构在高温条件下的加载实验与性能测试，可为木结构防火、防灾和材料性能评估提供试验平台。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p13-ridge-beam.png" alt="木屋脊梁连接结构专利图"></figure>
+                <h3>一种木屋脊梁连接结构</h3>
+                <p>围绕屋脊梁与相关木构件连接稳定性设计连接结构，提升屋面关键节点的装配可靠性和传统木屋架整体性。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p14-dovetail-tenon.png" alt="徽派古建筑十字形燕尾榫专利图"></figure>
+                <h3>一种徽派古建筑十字形燕尾榫</h3>
+                <p>采用十字形燕尾榫构造增强徽派古建筑木构件连接咬合力，兼顾传统营造特征与节点连接稳定性。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p15-green-landscape.png" alt="可移动立体绿化智能景观装置专利图"></figure>
+                <h3>一种可移动的立体绿化智能景观装置</h3>
+                <p>通过可移动结构与智能景观模块实现绿化装置灵活布置，可用于文旅街区、古村公共空间与景观配套提升。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p16-beam-end-buckle.png" alt="梁端部位节点卡扣式连接装置专利图"></figure>
+                <h3>古建筑梁端部位节点卡扣式连接装置</h3>
+                <p>以卡扣式构造增强梁端节点连接强度，便于安装、固定和维护，适用于古建筑梁端局部修缮与节点补强。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p17-fang-tenon.png" alt="古建筑木枋榫头加固结构专利图"></figure>
+                <h3>一种古建筑木枋榫头加固的结构</h3>
+                <p>围绕木枋榫头松动、损伤和承载不足问题设置加固结构，提升榫头连接稳定性并保留原构件历史信息。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p18-grid-sphere-node.png" alt="网架结构焊接球插板式连接节点装置专利图"></figure>
+                <h3>一种网架结构焊接球插板式连接节点装置</h3>
+                <p>通过焊接球与插板式节点构造实现网架构件连接，适用于钢结构节点安装、受力传递和装配施工优化。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p19-drilling-machine.png" alt="五金零件加工钻床专利证书图"></figure>
+                <h3>一种用于五金零件加工的钻床</h3>
+                <p>面向五金零件加工提供钻床设备方案，可服务连接件、加固件等金属配件加工制造环节，支撑工程构件生产。</p>
+              </article>
+              <article class="patent-detail-card">
+                <figure><img src="assets/patent-details/p20-bike-transfer.png" alt="助力单车辅助调运装置专利证书图"></figure>
+                <h3>一种助力单车辅助调运装置</h3>
+                <p>围绕助力单车调运场景设计辅助装置，提升车辆搬运和调度效率，作为团队专利资产纳入知识产权详情库统一展示。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="methods">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">METHOD LIBRARY</div>
+            <h2>工法库：古村古建修缮工法体系</h2>
+          </div>
+          <p class="lead">依据《古村古建修缮工法库》提炼，围绕传统工艺、现代检测、数字化测绘、施工组织与质量控制，形成可用于项目实施与运维复盘的修缮工法知识库。</p>
+        </div>
+        <div class="method-grid">
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 01</span>
+            <h3>木结构修缮工法</h3>
+            <p>面向柱、梁、枋、榫卯等木构件，覆盖检测评估、墩接、嵌补、外包钢加固和原样更换。</p>
+            <ul><li>目测、探针、超声波、电阻率检测</li><li>柱根腐朽墩接与梁枋局部嵌补</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 02</span>
+            <h3>砖石结构修缮工法</h3>
+            <p>针对砖墙灰缝、墙体开裂、石构件裂缝和局部缺损，采用传统材料与现代加固技术协同修复。</p>
+            <ul><li>石灰砂浆分层勾缝</li><li>钢筋网片、碳纤维布、锚杆拉结</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 03</span>
+            <h3>屋面修缮工法</h3>
+            <p>围绕揭瓦重铺、瓦件修补、防水处理和基层检查，兼顾传统苫背工艺与透气性现代材料。</p>
+            <ul><li>好瓦坏瓦分类、椽子望板检查</li><li>青灰背、泥背、滑秸泥与现代防水</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 04</span>
+            <h3>彩画与装饰修缮</h3>
+            <p>覆盖彩画清洗、加固、脱落回贴，以及木雕装饰清理、缺失补配和传统彩绘修饰。</p>
+            <ul><li>干洗、湿洗、针对性化学清洗</li><li>丙烯酸树脂加固与传统胶粘回贴</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 05</span>
+            <h3>地基与基础修缮</h3>
+            <p>针对基础沉降和承载不足，采用基础托换、注浆加固、换填法与微型桩等低扰动处理方式。</p>
+            <ul><li>托换梁、千斤顶分级抬升</li><li>注浆压力控制与 7-14 天养护</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 06</span>
+            <h3>现代技术应用</h3>
+            <p>利用三维激光扫描、无人机航测、材料改良和智能材料，提高现状测绘、变形监测与材料修复精度。</p>
+            <ul><li>点云建模精度 0.1-1mm</li><li>碳纤维布、纳米改性、环保防腐剂</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 07</span>
+            <h3>施工组织与质量控制</h3>
+            <p>从现场勘查、方案制定、材料控制、工艺控制到安全管理，建立全过程修缮施工管理机制。</p>
+            <ul><li>结构评估、病害调查、环境分析</li><li>每道工序验收与文物保护屏障</li></ul>
+          </article>
+          <article class="method-card reveal">
+            <span class="method-index">METHOD 08</span>
+            <h3>典型案例经验</h3>
+            <p>总结祠堂修缮和徽派民居群修缮经验，强调传统工艺与现代技术结合、分区施工和完整档案留存。</p>
+            <ul><li>木柱墩接、墙体加固、屋面重修</li><li>整体规划、分步实施、社区参与</li></ul>
+          </article>
+        </div>
+        <div class="method-load-wrap">
+          <button class="patent-load-btn" id="toggleMethodDetails" type="button">查看完整工法</button>
+        </div>
+        <div class="method-detail-panel is-hidden" id="methodDetailsPanel">
+          <div class="method-detail-grid">
+            <article class="method-detail-block"><h3>总则与基本原则</h3><p>工法库适用于具有历史、艺术、科学价值的古村落、古建筑群和单体古建筑保护修缮工程。执行最小干预、真实性、可识别性、可逆性和传统材料工艺优先原则。</p></article>
+            <article class="method-detail-block"><h3>木结构工法要点</h3><p>检测阶段采用目测、探针、超声波和电阻率方法判断完好、轻微损伤或严重损伤等级；修缮阶段依据构件状态选择墩接、嵌补、外包钢加固或原样更换。</p></article>
+            <article class="method-detail-block"><h3>砖石与屋面工法要点</h3><p>砖墙修缮以灰缝清理、石灰砂浆分层勾缝和墙体拉结加固为主；屋面修缮强调揭瓦分类、基层检查、传统苫背、防水层透气性和瓦件色彩匹配。</p></article>
+            <article class="method-detail-block"><h3>彩画装饰工法要点</h3><p>彩画修复先做清洗和病害评估，再进行表层加固、脱落回贴和保护膜封护；木雕装饰遵循表面清理、缺失补配和传统彩绘修饰流程。</p></article>
+            <article class="method-detail-block"><h3>基础与现代技术要点</h3><p>基础修缮可采用托换、注浆、换填、微型桩、树根桩和静压桩；现代技术侧重三维激光扫描、无人机航测、点云建模、纳米改性材料和碳纤维加固。</p></article>
+            <article class="method-detail-block"><h3>施工管理与案例经验</h3><p>施工前需完成结构安全评估、病害调查和组织设计；施工中落实材料检测、技术交底、工序验收和安全防护。案例经验强调传统工艺与现代技术结合、分区施工和修缮档案归档。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="support">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">AFTER-SALES SERVICE</div>
+            <h2>问题售后：用户提交与后台处置流程可视化</h2>
+          </div>
+          <p class="lead">搭建运维报修提交、故障工单流转、线上技术咨询、项目落地售后方案和维保服务申请闭环管理页面。</p>
+        </div>
+        <div class="support-layout">
+          <div class="form-card reveal">
+            <h3>运维报修 / 技术咨询提交</h3>
+            <p style="margin-top:12px;color:rgba(255,255,255,.68);line-height:1.7;">静态演示表单用于呈现提交入口，实际项目可对接后台工单系统、短信提醒和项目责任人。</p>
+            <form class="form-grid" id="ticketForm">
+              <div class="field"><label>项目名称</label><input required placeholder="如：古塔监测一期" /></div>
+              <div class="field"><label>问题类型</label><select><option>运维报修</option><option>故障工单</option><option>线上技术咨询</option><option>维保服务申请</option></select></div>
+              <div class="field"><label>联系人</label><input required placeholder="请输入姓名" /></div>
+              <div class="field"><label>联系电话</label><input required placeholder="请输入手机号" /></div>
+              <div class="field full"><label>问题描述</label><textarea required placeholder="请描述设备、模型、数据或现场问题"></textarea></div>
+              <div class="field full"><button class="btn btn-primary" type="submit">提交工单并生成流转记录</button></div>
+            </form>
+          </div>
+          <div class="flow-card reveal">
+            <h3>后台处置流程可视化</h3>
+            <div class="flow">
+              <div class="flow-step"><span class="node">1</span><div><h4>用户问题提交</h4><p>采集项目、设备、模型、现场描述与附件信息</p></div><span class="state">已提交</span></div>
+              <div class="flow-step"><span class="node">2</span><div><h4>平台自动分诊</h4><p>按问题类型、项目区域和影响等级匹配处置组</p></div><span class="state">处理中</span></div>
+              <div class="flow-step"><span class="node">3</span><div><h4>专家远程研判</h4><p>线上技术咨询、数据复核、模型参数调优</p></div><span class="state">协同中</span></div>
+              <div class="flow-step"><span class="node">4</span><div><h4>维保方案执行</h4><p>现场维护、设备更换、模型重跑、修复复测</p></div><span class="state">待验收</span></div>
+              <div class="flow-step"><span class="node">5</span><div><h4>闭环归档复盘</h4><p>形成售后记录、知识库条目与项目质量报告</p></div><span class="state">归档</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="support-grid">
+          <article class="support-card reveal"><div class="icon">修</div><h3>项目落地售后方案</h3><p>上线验收、驻场培训、巡检周期配置和应急响应机制。</p></article>
+          <article class="support-card reveal"><div class="icon">询</div><h3>线上技术咨询</h3><p>支持模型效果解释、数据接入指导和文保场景方案问答。</p></article>
+          <article class="support-card reveal"><div class="icon">维</div><h3>维保服务申请</h3><p>传感器校准、网络排障、设备更换与平台升级服务。</p></article>
+          <article class="support-card reveal"><div class="icon">库</div><h3>问题知识库沉淀</h3><p>将高频问题、处置过程与专家建议沉淀为标准答复。</p></article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div><strong>徽脉智护</strong><br />古建筑全域感知 + AI 智能运维领域治理系统官方网站</div>
+        <div>智慧城市 · 文物保护 · 数字孪生 · AI 运维</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已提交演示请求</div>
+
+  <script>
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const sections = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+
+    function setActiveNav() {
+      const y = window.scrollY + 120;
+      let current = '#home';
+      sections.forEach(section => {
+        if (section.offsetTop <= y) current = '#' + section.id;
+      });
+      navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === current));
+    }
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el, index) => {
+      el.style.transitionDelay = `${Math.min(index % 6 * 70, 350)}ms`;
+      revealObserver.observe(el);
+    });
+
+    window.addEventListener('scroll', setActiveNav, { passive: true });
+    setActiveNav();
+
+    const toast = document.getElementById('toast');
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    const loadPatentDetails = document.getElementById('loadPatentDetails');
+    const patentDetailsPanel = document.getElementById('patentDetailsPanel');
+    const patentLoadWrap = document.querySelector('.patent-load-wrap');
+    const patentGrid = document.querySelector('#patents .patent-grid');
+    if (patentGrid && patentLoadWrap && patentDetailsPanel) {
+      patentGrid.after(patentLoadWrap, patentDetailsPanel);
+    }
+    if (loadPatentDetails && patentDetailsPanel) {
+      loadPatentDetails.addEventListener('click', () => {
+        const isHidden = patentDetailsPanel.classList.toggle('is-hidden');
+        loadPatentDetails.textContent = isHidden ? '查看完整专利' : '收起完整专利';
+        if (!isHidden) {
+          patentDetailsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    const toggleMethodDetails = document.getElementById('toggleMethodDetails');
+    const methodDetailsPanel = document.getElementById('methodDetailsPanel');
+    if (toggleMethodDetails && methodDetailsPanel) {
+      toggleMethodDetails.addEventListener('click', () => {
+        const isHidden = methodDetailsPanel.classList.toggle('is-hidden');
+        toggleMethodDetails.textContent = isHidden ? '查看完整工法' : '收起完整工法';
+        if (!isHidden) {
+          methodDetailsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      showToast('演示工单已提交，后台处置流程已进入分诊环节');
+      event.target.reset();
+    });
+
+    function drawChart() {
+      const canvas = document.getElementById('trendChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+      const padding = 42;
+      const years = ['2022', '2023', '2024', '2025', '2026'];
+      const series = [
+        { name: '空天地监测', color: '#58f1df', data: [32, 44, 58, 73, 88] },
+        { name: 'AI识别', color: '#1d7cf2', data: [25, 39, 61, 79, 93] },
+        { name: '数字孪生', color: '#d9b76a', data: [28, 36, 52, 70, 86] },
+        { name: '工单闭环', color: '#ffffff', data: [18, 27, 46, 65, 82] }
+      ];
+
+      ctx.strokeStyle = 'rgba(255,255,255,.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = padding + i * ((height - padding * 2) / 4);
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,.62)';
+      ctx.font = '14px serif';
+      years.forEach((year, i) => {
+        const x = padding + i * ((width - padding * 2) / (years.length - 1));
+        ctx.fillText(year, x - 14, height - 12);
+      });
+
+      series.forEach((line, lineIndex) => {
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        line.data.forEach((value, i) => {
+          const x = padding + i * ((width - padding * 2) / (line.data.length - 1));
+          const y = height - padding - (value / 100) * (height - padding * 2);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        line.data.forEach((value, i) => {
+          const x = padding + i * ((width - padding * 2) / (line.data.length - 1));
+          const y = height - padding - (value / 100) * (height - padding * 2);
+          ctx.fillStyle = line.color;
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = line.color;
+        ctx.font = '13px serif';
+        ctx.fillText(line.name, padding + lineIndex * 122, 20);
+      });
+    }
+
+    drawChart();
+    window.addEventListener('resize', drawChart);
+  </script>
+</body>
+</html>
